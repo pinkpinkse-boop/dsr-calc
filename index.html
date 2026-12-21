@@ -655,10 +655,10 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
           <!-- 5. 예적금담보 -->
           <div class="dcard" id="card-savings" data-debt="savings" hidden>
             <div class="dcard-head">
-              <div class="dcard-title"><span class="dname">예적금담보</span><span class="dtag" id="tag-savings">DSR 기본 제외</span></div>
+              <div class="dcard-title"><span class="dname">예적금담보</span><span class="dtag" id="tag-savings">이자만 반영</span></div>
               <button type="button" class="dcard-remove" data-remove="savings" aria-label="예적금담보 닫기">✕ 제거</button>
             </div>
-            <p class="dhint" id="hint-savings">연 4.0% · DSR 기본 제외 (보금자리론은 포함)</p>
+            <p class="dhint" id="hint-savings">연 4.0% · 이자만 반영 (원금 제외)</p>
             <div class="deb-grid">
               <div class="deb-f">
                 <label class="deb-l" for="d-savings">잔액 (만 원)</label>
@@ -676,9 +676,9 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
               </div>
             </div>
             <div class="dcard-opt">
-              <span class="dcard-opt-l" id="savings-incl-label">DSR 포함 <small>보금자리론 2025.12 기준 · 기본 제외</small></span>
+              <span class="dcard-opt-l" id="savings-incl-label">예적금담보 원금(÷8년) 포함 <small>보금자리론 2025.12 기준 · 기본 이자만</small></span>
               <label class="switch">
-                <input id="savings-incl" type="checkbox" aria-label="예적금담보 DSR 포함 (보금자리론 기준)">
+                <input id="savings-incl" type="checkbox" aria-label="예적금담보 원금(÷8년) 포함 (보금자리론 기준 · 기본 이자만)">
                 <span class="slider" aria-hidden="true"></span>
               </label>
             </div>
@@ -1016,7 +1016,7 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
   //  · 신용대출: 잔액 ÷ 5년 + (금리 + 1억 초과 시 지역 스트레스) 이자
   //  · 전세대출: 이자만 반영
   //  · 기존 주담대·학자금(일반상환): 잔여기간 평균 원리금균등
-  //  · 예적금담보: DSR 기본 제외 (보금자리론 기준 포함 시 ÷8년 + 이자)
+  //  · 예적금담보: 기본 이자만 반영 (원금 제외 · 보금자리론 기준 포함 시 ÷8년 + 이자)
   //  · 현금서비스 ÷1년 + 이자 · 카드론 ÷3년 + 이자 · 주식·유가증권 · 토지·기타담보 ÷8년 + 이자
   function debtAmounts() {
     var st = STRESS[S.region];
@@ -1026,7 +1026,7 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
     a.jeonse = S.jeonse > 0 ? (S.jeonse * S.jeonseRate / 100) : 0;
     a.oldMortgage = S.oldMortgage > 0 ? annualAvg(S.oldMortgage, S.oldMortgageRate, S.oldMortgageYears) : 0;
     a.student = (S.student > 0 && !S.studentIcl) ? annualAvg(S.student, S.studentRate, S.studentYears) : 0;
-    a.savings = (S.savings > 0 && S.savingsIncl) ? (S.savings / 8 + S.savings * S.savingsRate / 100) : 0;
+    a.savings = S.savings > 0 ? (S.savingsIncl ? (S.savings / 8 + S.savings * S.savingsRate / 100) : (S.savings * S.savingsRate / 100)) : 0;
     a.cashadv = S.cashadv > 0 ? (S.cashadv / 1 + S.cashadv * S.cashadvRate / 100) : 0;
     a.cardloan = S.cardloan > 0 ? (S.cardloan / 3 + S.cardloan * S.cardloanRate / 100) : 0;
     a.sec = S.sec > 0 ? (S.sec / 8 + S.sec * S.secRate / 100) : 0;
@@ -1124,14 +1124,14 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
     $("hint-student").textContent = "연 " + pct(S.studentRate) +
       (S.studentIcl ? " · DSR 제외 (취업 후 상환 ICL)" : " · 잔여 " + S.studentYears + "년 원리금균등 평균 (일반상환 기준)");
     $("hint-savings").textContent = "연 " + pct(S.savingsRate) +
-      (S.savingsIncl ? " · DSR 포함 (÷8년 + 이자 · 보금자리론 기준)" : " · DSR 기본 제외 (보금자리론은 포함)");
+      (S.savingsIncl ? " · ÷8년 + 이자 (보금자리론 기준)" : " · 이자만 반영 (원금 제외)");
     $("hint-cashadv").textContent = "연 " + pct(S.cashadvRate) + " · ÷1년 + 이자 (단기카드대출 1년 산정)";
     $("hint-cardloan").textContent = "연 " + pct(S.cardloanRate) + " · ÷3년 + 이자 (장기카드대출 3년 산정)";
     $("hint-sec").textContent = "연 " + pct(S.secRate) + " · ÷8년 + 이자";
     $("hint-land").textContent = "연 " + pct(S.landRate) + " · ÷8년 + 이자 (비주택담보대출 기준)";
 
     $("tag-student").textContent = S.studentIcl ? "DSR 제외 · 취업 후 상환" : "일반상환 기준 반영";
-    $("tag-savings").textContent = S.savingsIncl ? "DSR 포함 · 보금자리론 기준" : "DSR 기본 제외";
+    $("tag-savings").textContent = S.savingsIncl ? "÷8년 + 이자 (보금자리론)" : "이자만 반영";
 
     for (var fi = 0; fi < DEBTS.length; fi++) {
       var fd = DEBTS[fi], fk = fd.key;
@@ -1140,10 +1140,12 @@ main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
       if (!(P > 0)) {
         footEl.textContent = "잔액을 입력하면 DSR 반영액이 계산돼요";
         footEl.classList.remove("has");
-      } else if (fk === "savings" && !S.savingsIncl) {
+      } else if (fk === "savings") {
         var inclAmt = P / 8 + P * S.savingsRate / 100;
-        footEl.innerHTML = "DSR 제외 · 보금자리론 포함 시 연 <b>" + fmtInt(inclAmt) + "만 원</b>";
-        footEl.classList.remove("has");
+        footEl.innerHTML = S.savingsIncl
+          ? "DSR 반영 연 <b>" + fmtInt(amt) + "만 원</b> (÷8년 + 이자 · 보금자리론 기준)"
+          : "DSR 반영 연 <b>" + fmtInt(amt) + "만 원</b> (이자만 반영) · 보금자리론 포함 시 연 <b>" + fmtInt(inclAmt) + "만 원</b>";
+        footEl.classList.add("has");
       } else if (fk === "student" && S.studentIcl) {
         footEl.textContent = "DSR 제외 (취업 후 상환 ICL)";
         footEl.classList.remove("has");
