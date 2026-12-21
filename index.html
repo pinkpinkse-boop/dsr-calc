@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0F1D3A">
+<title>내 주담대 한도 10초 계산기 · 대공쌤 제작</title>
+<meta name="description" content="대공쌤(大功쌤) 직접 제작. 연소득과 만 나이만 입력하면 10초 만에 내 주담대 최대 한도를 확인할 수 있어요. 변동금리 vs 고정금리(5년 주기형) 한도 비교 · 셀프 DSR 한도 계산기 · 〈대출의 기술〉 규제 속에서 길을 설계하는 대출 전략가">
+<meta property="og:title" content="내 주담대 한도 10초 계산기 | 대공쌤(大功쌤) 제작 · 〈대출의 기술〉">
+<meta property="og:description" content="대공쌤 직접 제작. 연소득·만 나이만 넣으면 끝. 변동 vs 고정(5년 주기형) 주담대 최대 한도를 10초 만에 비교해 보세요. 입력값은 어디에도 저장·전송되지 않아요.">
+<meta property="og:site_name" content="대공쌤 제작 · 〈대출의 기술〉">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<style>
+/*
+  내 주담대 한도 10초 계산기 — look
+  Could be: (1) a navy bank passbook slip with a yellow stamp, (2) a navy stadium scoreboard with big digits,
+  (3) a navy business card with a yellow seal.
+  Chosen: @dae0ssaem's signature deep-navy typographic card — a navy hero with one yellow highlighter mark
+  on "10초 계산기", white receipt-like panels beneath, and the warm yellow kept for the winning number.
+  Ground: deep navy #0F1D3A over a soft ink-wash #EDF1F7 (light) / #0A1324 (dark), one centered 480px column.
+*/
+:root{
+  color-scheme:light dark;
+  --navy:#0F1D3A;
+  --navy2:#16294F;
+  --yellow:#F5C451;
+  --yellow-ring:rgba(245,196,81,.26);
+  --bg:#EDF1F7;
+  --card:#FFFFFF;
+  --card2:#F5F8FC;
+  --ink:#12203C;
+  --sub:#4B5C79;
+  --faint:#566889;
+  --line:#DCE4EF;
+  --line2:#E9EEF5;
+  --shadow:0 1px 2px rgba(15,29,58,.05), 0 10px 26px rgba(15,29,58,.07);
+  --shadow-sm:0 1px 2px rgba(15,29,58,.06);
+  --green:#0B6B43; --green-bg:#E3F5EC; --green-line:#BFE3D1; --green-m:#1E9A63;
+  --amber:#855800; --amber-bg:#FFF2CC; --amber-line:#EBD48D; --amber-m:#DFA100;
+  --red:#B32626; --red-bg:#FCE9E9; --red-line:#EFC3C3; --red-m:#D14343;
+  --meter-bg:#E5ECF5;
+  --seg-on-bg:#0F1D3A; --seg-on-ink:#FFFFFF;
+  --switch-on:#0F1D3A; --switch-knob:#FFFFFF;
+  --recog-bg1:#FFF9E8; --recog-bg2:#FFF1CD; --recog-line:#EED9A0;
+  --recog-label:#775600; --recog-sub:#6B5A2B; --recog-val:#0F1D3A;
+  --focus:#2F5ED9;
+  --focus-border:var(--navy);
+  --ring:rgba(22,41,79,.10);
+  --cta-ink:#0F1D3A;
+  --cta-shadow:0 10px 22px rgba(214,167,52,.40), 0 2px 0 #C99A2E;
+  --sig-bg:#EDF2FA; --sig-line:#C9D8EC;
+  --sig-ink:#12203C; --sig-sub:#3F5175;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0A1324;
+    --card:#13223F;
+    --card2:#0E1B36;
+    --ink:#F2F6FD;
+    --sub:#BECBE0;
+    --faint:#9DB0CC;
+    --line:#27395C;
+    --line2:#1C2C4B;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --green:#7BE3B1; --green-bg:#103328; --green-line:#1E5643; --green-m:#4FD696;
+    --amber:#FFD166; --amber-bg:#33290E; --amber-line:#5C4A1B; --amber-m:#FFC84A;
+    --red:#FF9E9E; --red-bg:#3A191D; --red-line:#5E2A2F; --red-m:#FF7F7F;
+    --meter-bg:#1D2E50;
+    --seg-on-bg:#F5C451; --seg-on-ink:#0F1D3A;
+    --switch-on:#F5C451; --switch-knob:#0F1D3A;
+    --recog-bg1:#2B2615; --recog-bg2:#221E10; --recog-line:#4C411E;
+    --recog-label:#FFD46A; --recog-sub:#D9C68C; --recog-val:#FFF7E0;
+    --focus:#F5C451;
+    --focus-border:var(--yellow);
+    --ring:rgba(245,196,81,.18);
+    --cta-shadow:0 10px 22px rgba(0,0,0,.45), 0 2px 0 #A8811F;
+    --sig-bg:#0E1B36; --sig-line:#27395C;
+    --sig-ink:#F2F6FD; --sig-sub:#BECBE0;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  min-height:100vh;min-height:100dvh;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+
+.app{width:100%;max-width:480px;margin:0 auto;position:relative;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  padding:20px 20px 40px;
+  border-radius:0 0 26px 26px;
+  background:
+    radial-gradient(240px 180px at 100% 0%, rgba(245,196,81,.20), transparent 70%),
+    linear-gradient(156deg,#0F1D3A 0%,#16294F 56%,#1C3360 100%);
+}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:1.5px solid rgba(245,196,81,.20);pointer-events:none}
+.hero::before{width:190px;height:190px;right:-70px;top:-64px}
+.hero::after{width:110px;height:110px;right:-26px;top:-24px;border-color:rgba(245,196,81,.32)}
+.hero>*{position:relative;z-index:1}
+.brand{display:inline-block;background:var(--yellow);color:#0F1D3A;font-size:12px;font-weight:800;line-height:1.25;padding:7px 12px;border-radius:999px;letter-spacing:.01em}
+.title{margin:14px 0 0;font-size:31px;line-height:1.17;font-weight:800;letter-spacing:-0.035em}
+.title .hl{color:var(--yellow)}
+.tagline{margin:9px 0 0;font-size:15px;font-weight:600;color:#C8D4E9;letter-spacing:-0.005em}
+.brandline{margin:7px 0 0;font-size:12.5px;font-weight:700;color:#F3D488;letter-spacing:-0.005em;line-height:1.4}
+.brandline b{color:#FFFFFF;font-weight:800}
+.brandline .bl-sep{color:#9FB3D4}
+
+/* ---------- privacy ---------- */
+.privacy{
+  position:relative;z-index:2;margin:-22px 16px 12px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:11px 12px;font-size:12.5px;font-weight:700;color:var(--sub);
+  box-shadow:var(--shadow-sm);line-height:1.35;
+}
+.privacy .lock{flex:0 0 auto;font-size:13px;line-height:1}
+
+main{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:16px;box-shadow:var(--shadow-sm);min-width:0;
+}
+.input-card{padding:16px 14px 14px}
+.results{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* ---------- inputs ---------- */
+.field + .field{margin-top:16px}
+.flabel{display:block;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-0.01em}
+.flabel-sub{font-weight:600;color:var(--faint);font-size:12px;margin-left:3px}
+.income-wrap{
+  display:flex;align-items:center;gap:6px;margin-top:7px;padding:0 14px;
+  background:var(--card2);border:1.5px solid var(--line);border-radius:14px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.income-wrap:focus-within,.dinput:focus-within,.sinput:focus-within{border-color:var(--focus-border);box-shadow:0 0 0 3px var(--ring)}
+.income-wrap input{
+  flex:1;min-width:0;width:100%;height:56px;border:0;outline:0;background:transparent;
+  color:var(--ink);font:inherit;font-size:28px;font-weight:800;letter-spacing:-0.025em;
+  font-variant-numeric:tabular-nums;padding:0;
+}
+.income-wrap .unit{font-size:14px;font-weight:800;color:var(--sub);white-space:nowrap}
+
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.chips.age{grid-template-columns:repeat(6,1fr);gap:5px}
+.chip{
+  min-height:44px;min-width:0;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:13.5px;font-weight:700;
+  letter-spacing:-0.02em;cursor:pointer;padding:0 2px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s,border-color .12s,color .12s,transform .08s;
+  font-variant-numeric:tabular-nums;
+}
+.chips.age .chip{font-size:12px}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--seg-on-bg);border-color:var(--seg-on-bg);color:var(--seg-on-ink)}
+
+/* ---------- accordions ---------- */
+.acc{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card2);overflow:hidden}
+.acc summary{
+  list-style:none;display:flex;align-items:center;gap:8px;
+  min-height:52px;padding:0 14px;cursor:pointer;user-select:none;
+}
+.acc summary::-webkit-details-marker{display:none}
+.acc-title{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.acc-opt{font-size:11.5px;font-weight:600;color:var(--faint);margin-left:3px}
+.acc-val{
+  margin-left:auto;min-width:0;font-size:12px;font-weight:700;color:var(--sub);
+  text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chev{flex:0 0 auto;width:18px;height:18px;color:var(--faint);transition:transform .18s ease}
+.acc[open] .chev{transform:rotate(180deg)}
+.acc-body{padding:2px 14px 14px;border-top:1px dashed var(--line)}
+
+.deb{padding:12px 0}
+.deb + .deb{border-top:1px dashed var(--line)}
+.deb-head{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;row-gap:1px;min-width:0}
+.dname{display:inline-block;font-size:14px;font-weight:800;color:var(--ink);line-height:1.3}
+.dtag{
+  display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);
+  font-size:11px;font-weight:700;color:var(--sub);line-height:1.45;vertical-align:1px;
+}
+.dhint{font-size:12px;font-weight:600;color:var(--faint);line-height:1.4}
+.deb-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:7px}
+.deb-f{min-width:0}
+.deb-f.span2{grid-column:1 / -1}
+.deb-l{display:block;font-size:12px;font-weight:700;color:var(--sub);line-height:1.3;margin:0 1px 4px}
+.deb-f:focus-within .deb-l{color:var(--focus-border)}
+.dinput{
+  display:flex;align-items:center;gap:4px;width:100%;height:48px;padding:0 11px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+  transition:border-color .15s, box-shadow .15s;
+}
+.dinput input{
+  flex:1;width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;
+  font:inherit;font-size:17px;font-weight:700;text-align:right;color:var(--ink);
+  font-variant-numeric:tabular-nums;padding:0;
+}
+.dinput input::placeholder{color:var(--faint);font-weight:600}
+.dinput span{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+
+/* ---------- debt section: always-visible chips + selected cards ---------- */
+.debt-sec{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.debt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.nw{white-space:nowrap}
+.debt-title{flex:1 1 auto;margin:0;min-width:0;font-size:16px;font-weight:800;letter-spacing:-0.025em;line-height:1.32;color:var(--ink)}
+.debt-badge{
+  flex:0 0 auto;margin-top:1px;padding:4px 9px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line);
+  font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;
+  font-variant-numeric:tabular-nums;line-height:1.25;
+}
+.debt-badge.has{background:var(--yellow);border-color:var(--yellow);color:#0F1D3A}
+.debt-help{margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.45}
+.debt-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.dchip{
+  min-height:46px;min-width:0;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--card2);color:var(--ink);font-size:13.5px;font-weight:700;
+  letter-spacing:-0.025em;cursor:pointer;padding:0 4px;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s,border-color .12s,color .12s,transform .08s;
+}
+.dchip:active{transform:scale(.96)}
+.dchip.on{background:var(--seg-on-bg);border-color:var(--seg-on-bg);color:var(--seg-on-ink)}
+.debt-cards{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.debt-cards:empty{display:none}
+.dcard{
+  min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:16px;
+  background:var(--card2);
+}
+.dcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.dcard-title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0}
+.dcard-title .dname{font-size:15px;font-weight:800}
+.dcard-remove{
+  flex:0 0 auto;min-height:44px;min-width:56px;padding:0 10px;
+  border:1px solid var(--line);border-radius:11px;background:var(--card);
+  color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  transition:background .12s,border-color .12s,transform .08s;
+}
+.dcard-remove:active{transform:scale(.96)}
+.dcard .dhint{margin-top:4px}
+.dcard .deb-grid{margin-top:8px}
+.dcard .deb-grid.even{grid-template-columns:1fr 1fr}
+.dcard-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.dcard-opt-l{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35;min-width:0}
+.dcard-opt-l small{display:block;font-size:11px;font-weight:600;color:var(--faint);margin-top:1px}
+.dcard-foot{
+  margin:9px 0 0;padding-top:8px;border-top:1px dashed var(--line);
+  font-size:12px;font-weight:600;color:var(--faint);line-height:1.4;
+}
+.dcard-foot b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.dcard-foot.has{color:var(--sub)}
+
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0}
+.srow + .srow{border-top:1px dashed var(--line)}
+.srow.col{flex-direction:column;align-items:stretch;gap:0}
+.slabel{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.3}
+.slabel small{font-weight:600;font-size:11px;color:var(--faint);margin-left:3px}
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;width:168px;flex:0 0 auto;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;
+}
+.seg button{
+  min-height:44px;min-width:0;border:0;border-radius:10px;background:transparent;
+  color:var(--sub);font-size:12.5px;font-weight:700;cursor:pointer;padding:0 4px;
+  white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px;
+  transition:background .12s,color .12s;
+}
+.seg button small{font-size:10.5px;font-weight:700;opacity:.85}
+.seg button.on{background:var(--seg-on-bg);color:var(--seg-on-ink)}
+
+.sinput{
+  display:flex;align-items:center;gap:4px;width:96px;height:44px;padding:0 10px;flex:0 0 auto;
+  border:1.5px solid var(--line);border-radius:11px;background:var(--card);
+  transition:border-color .15s, box-shadow .15s;
+}
+.sinput input{
+  flex:1;width:100%;min-width:0;height:42px;border:0;outline:0;background:transparent;
+  font:inherit;font-size:16px;font-weight:700;text-align:right;color:var(--ink);
+  font-variant-numeric:tabular-nums;padding:0;
+}
+.sinput span{font-size:11.5px;font-weight:700;color:var(--sub)}
+
+.switch{position:relative;display:inline-block;width:54px;height:44px;flex:0 0 auto;cursor:pointer}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.slider{
+  position:absolute;left:0;right:0;top:6px;height:32px;border-radius:999px;
+  background:var(--line);transition:background .15s;pointer-events:none;
+}
+.slider::after{
+  content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .15s, background .15s;
+}
+.switch input:checked + .slider{background:var(--switch-on)}
+.switch input:checked + .slider::after{transform:translateX(22px);background:var(--switch-knob)}
+.switch input:focus-visible + .slider{outline:3px solid var(--focus);outline-offset:2px}
+.snote{margin:6px 0 0;font-size:11px;font-weight:600;color:var(--faint);line-height:1.5}
+
+/* ---------- result: recognized income ---------- */
+.recog{
+  background:linear-gradient(180deg,var(--recog-bg1) 0%,var(--recog-bg2) 100%);
+  border:1px solid var(--recog-line);
+}
+.recog-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.rlabel{font-size:12.5px;font-weight:800;color:var(--recog-label);letter-spacing:-0.005em}
+.rpill{
+  flex:0 0 auto;background:var(--yellow);color:#0F1D3A;font-size:11.5px;font-weight:800;
+  padding:4px 9px;border-radius:999px;line-height:1.2;white-space:nowrap;
+}
+.rpill.off{background:var(--card);color:var(--recog-sub);border:1px solid var(--recog-line)}
+.recog-val{margin-top:4px;font-size:36px;font-weight:800;letter-spacing:-0.035em;line-height:1.12;color:var(--recog-val);font-variant-numeric:tabular-nums}
+.recog-val .u{font-size:17px;font-weight:800;letter-spacing:-0.01em;margin-left:1px}
+.rsub{margin-top:5px;font-size:12px;font-weight:600;color:var(--recog-sub);line-height:1.45}
+
+/* ---------- result: current DSR ---------- */
+.dsr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rlabel-sub{font-size:11.5px;font-weight:700;color:var(--faint);margin-top:1px}
+.dsr-head .rlabel{color:var(--ink);font-size:13px}
+.dsr-val{margin-top:2px;font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-0.035em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dsr-val .u{font-size:22px;font-weight:800;margin-left:1px}
+.badge{
+  display:inline-flex;align-items:center;flex:0 0 auto;padding:5px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:800;border:1px solid transparent;line-height:1.25;margin-top:2px;
+}
+.badge.ok{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+.badge.warn{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+.badge.over{background:var(--red-bg);color:var(--red);border-color:var(--red-line)}
+.badge.idle{background:var(--card2);color:var(--faint);border-color:var(--line)}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:11px;font-weight:700;color:var(--faint)}
+.meter-head b{color:var(--sub);font-weight:800}
+.meter{height:10px;border-radius:999px;background:var(--meter-bg);overflow:hidden;margin-top:5px}
+.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--green-m);transition:width .28s ease, background .2s}
+.meter-fill.ok{background:var(--green-m)}
+.meter-fill.warn{background:var(--amber-m)}
+.meter-fill.over{background:var(--red-m)}
+.dsr-note{margin-top:9px;font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.45}
+
+/* ---------- result: max loan compare ---------- */
+.cmp-block{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cmp-head{padding:4px 4px 0}
+.cmp-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-0.025em;color:var(--ink)}
+.cmp-head p{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--faint)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.cmp-card{
+  display:flex;flex-direction:column;min-width:0;
+  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:12px 11px 11px;box-shadow:var(--shadow-sm);
+}
+.cmp-card.win{
+  border-color:var(--yellow);
+  box-shadow:0 0 0 3px var(--yellow-ring), 0 10px 22px rgba(15,29,58,.08);
+}
+.cmp-kind{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-0.025em;color:var(--ink);line-height:1.25}
+.cmp-judge{margin-top:2px;font-size:11.5px;font-weight:700;color:var(--sub)}
+.cmp-judge b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.cmp-cap{margin-top:9px;font-size:11px;font-weight:700;color:var(--faint);letter-spacing:.01em}
+.cmp-val{margin-top:1px;font-size:19px;font-weight:800;letter-spacing:-0.035em;line-height:1.22;color:var(--ink);font-variant-numeric:tabular-nums}
+.cmp-meta{margin-top:6px;font-size:11.5px;font-weight:600;color:var(--sub);line-height:1.35}
+.cmp-meta b{color:var(--ink);font-weight:800}
+.cmp-pmt{
+  margin-top:auto;padding-top:9px;margin-bottom:0;display:flex;flex-direction:column;gap:1px;
+  border-top:1px dashed var(--line);font-size:11.5px;color:var(--sub);font-weight:600;
+}
+.cmp-meta + .cmp-pmt{margin-top:10px}
+.cmp-pur{font-size:10.5px;font-weight:700;color:var(--faint)}
+.cmp-pmt b{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.cmp-pnote{font-size:10.5px;font-weight:600;color:var(--faint);line-height:1.35}
+.cmp-flag{
+  margin-top:10px;background:var(--yellow);color:#0F1D3A;border-radius:10px;
+  font-size:11.5px;font-weight:800;line-height:1.3;letter-spacing:-0.02em;
+  text-align:center;padding:6px 5px;
+}
+.cmp-flag.ghost{visibility:hidden}
+.cmp-warn{
+  margin:0;padding:10px 12px;border-radius:12px;background:var(--amber-bg);color:var(--amber);
+  border:1px solid var(--amber-line);font-size:12px;font-weight:700;line-height:1.45;
+}
+
+/* ---------- disclaimer, CTA, footer ---------- */
+.disclaimer{margin:2px 4px 0;font-size:11.5px;font-weight:500;color:var(--faint);line-height:1.6}
+.cta{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;
+  background:var(--yellow);color:var(--cta-ink);text-decoration:none;
+  font-size:17.5px;font-weight:800;letter-spacing:-0.015em;
+  border-radius:18px;box-shadow:var(--cta-shadow);
+  transition:transform .08s ease, box-shadow .12s ease;text-align:center;padding:8px 14px;
+}
+.cta:active{transform:translateY(1px);box-shadow:0 4px 10px rgba(214,167,52,.35)}
+.cta .arrow{margin-left:5px}
+.cta-sub{margin:9px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:var(--sub)}
+.cta-sub .cta-maker{color:var(--ink);font-weight:800}
+/* ---------- signature ---------- */
+.sig{
+  margin:2px 0 0;padding:15px 14px 14px;border-radius:18px;text-align:center;
+  background:var(--sig-bg);border:1px solid var(--sig-line);
+}
+.sig-pill{
+  display:inline-block;background:var(--yellow);color:#0F1D3A;
+  font-size:11.5px;font-weight:800;line-height:1.2;padding:7px 13px;border-radius:999px;
+  letter-spacing:.03em;
+}
+.sig-slogan{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--sig-ink);letter-spacing:-0.015em;line-height:1.4}
+.sig-meta{margin:6px 0 0;font-size:12px;font-weight:600;color:var(--sig-sub);line-height:1.5}
+.sig-meta b{font-weight:800;color:var(--sig-ink)}
+.sig-meta.sig-copy{margin-top:1px}
+
+/* ---------- tamper-evident watermark (middle section) ---------- */
+/* 대공쌤 제작 · @dae0ssaem — 입력 카드(부채정보~)부터 한도 비교 카드까지 중단 영역에 반복.
+   인라인 SVG data URI만 사용(외부 요청 0) · pointer-events:none / user-select:none 으로 조작을 막지 않음 */
+.wm-layer{
+  position:absolute; left:16px; top:0; width:calc(100% - 32px); height:0;
+  z-index:4; pointer-events:none; -webkit-user-select:none; user-select:none;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='224'%20viewBox='0%200%20320%20224'%3E%3Cg%20fill='%232563EB'%20fill-opacity='0.14'%20font-family='Pretendard,%20Apple%20SD%20Gothic%20Neo,%20Noto%20Sans%20KR,%20sans-serif'%20font-size='17'%20font-weight='700'%20letter-spacing='0.7'%3E%3Ctext%20x='160'%20y='58'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%20160%2058)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3Ctext%20x='0'%20y='166'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%200%20166)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3Ctext%20x='320'%20y='166'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%20320%20166)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:repeat; background-size:320px 224px; border-radius:0;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+}
+@media (prefers-color-scheme: dark){
+  .wm-layer{
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='224'%20viewBox='0%200%20320%20224'%3E%3Cg%20fill='%2360A5FA'%20fill-opacity='0.16'%20font-family='Pretendard,%20Apple%20SD%20Gothic%20Neo,%20Noto%20Sans%20KR,%20sans-serif'%20font-size='17'%20font-weight='700'%20letter-spacing='0.7'%3E%3Ctext%20x='160'%20y='58'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%20160%2058)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3Ctext%20x='0'%20y='166'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%200%20166)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3Ctext%20x='320'%20y='166'%20text-anchor='middle'%20dominant-baseline='central'%20transform='rotate(-24%20320%20166)'%3E%EB%8C%80%EA%B3%B5%EC%8C%A4%20%EC%A0%9C%EC%9E%91%20%C2%B7%20@dae0ssaem%3C/text%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+/* ---------- wide windows ---------- */
+@media (min-width:600px){
+  body{
+    padding:32px 16px 48px;
+    background:
+      radial-gradient(820px 380px at 50% -120px, rgba(22,41,79,.20), transparent 70%),
+      linear-gradient(180deg,#E8EEF6 0%, var(--bg) 62%);
+  }
+  .app{padding-bottom:4px}
+  .hero{border-radius:28px;box-shadow:0 26px 60px rgba(15,29,58,.25)}
+  .privacy{margin:-20px 16px 12px}
+  .card,.cmp-card{box-shadow:0 14px 34px rgba(15,29,58,.08)}
+}
+@media (min-width:600px) and (prefers-color-scheme: dark){
+  body{background:radial-gradient(820px 380px at 50% -120px, rgba(30,56,110,.45), transparent 70%), var(--bg)}
+  .hero{box-shadow:0 26px 60px rgba(0,0,0,.5)}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <span class="brand">대공쌤(大功쌤) 제작 · 〈대출의 기술〉</span>
+    <h1 class="title">내 주담대 한도<br><span class="hl">10초 계산기</span></h1>
+    <p class="tagline">셀프 DSR 한도 계산기</p>
+    <p class="brandline">규제 속에서 길을 설계하는 대출 전략가 <span class="bl-sep">·</span> <b>대공쌤 제작</b></p>
+  </header>
+
+  <div class="privacy" role="note">
+    <span class="lock" aria-hidden="true">🔒</span>
+    <span>입력하신 정보는 어디에도 저장·전송되지 않습니다</span>
+  </div>
+
+  <main>
+
+    <!-- ===== 입력 ===== -->
+    <section class="card input-card" aria-label="조건 입력">
+      <div class="field">
+        <label class="flabel" for="income">연소득 <span class="flabel-sub">세전</span></label>
+        <div class="income-wrap">
+          <input id="income" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="6,000" aria-label="연소득 (세전, 만 원)">
+          <span class="unit">만 원</span>
+        </div>
+        <div class="chips" id="income-chips" role="group" aria-label="연소득 빠른 선택">
+          <button type="button" class="chip" data-income="4000" aria-pressed="false">4,000</button>
+          <button type="button" class="chip on" data-income="6000" aria-pressed="true">6,000</button>
+          <button type="button" class="chip" data-income="8000" aria-pressed="false">8,000</button>
+          <button type="button" class="chip" data-income="10000" aria-pressed="false">1억</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel" id="age-label">만 나이</div>
+        <div class="chips age" id="age-chips" role="group" aria-labelledby="age-label">
+          <button type="button" class="chip" data-age="20" aria-pressed="false">20~24</button>
+          <button type="button" class="chip" data-age="25" aria-pressed="false">25~29</button>
+          <button type="button" class="chip on" data-age="30" aria-pressed="true">30~34</button>
+          <button type="button" class="chip" data-age="35" aria-pressed="false">35~39</button>
+          <button type="button" class="chip" data-age="40" aria-pressed="false">40~44</button>
+          <button type="button" class="chip" data-age="45" aria-pressed="false">45+</button>
+        </div>
+      </div>
+
+      <div class="debt-sec" id="debt-section">
+        <div class="debt-head">
+          <h2 class="debt-title" id="debt-heading">현재 보유한 부채정보를 <span class="nw">입력해 주세요</span></h2>
+          <span class="debt-badge" id="debt-sum" aria-live="polite">없음</span>
+        </div>
+        <p class="debt-help" id="debt-help">해당하는 부채 종류를 누르면 입력칸이 열려요 · <span class="nw">없으면 건너뛰세요</span></p>
+
+        <div class="debt-chips" id="debt-chips" role="group" aria-labelledby="debt-heading">
+          <button type="button" class="dchip" data-debt="credit" aria-pressed="false" aria-controls="card-credit">신용대출</button>
+          <button type="button" class="dchip" data-debt="jeonse" aria-pressed="false" aria-controls="card-jeonse">전세대출</button>
+          <button type="button" class="dchip" data-debt="oldMortgage" aria-pressed="false" aria-controls="card-oldMortgage">기존 주담대</button>
+          <button type="button" class="dchip" data-debt="student" aria-pressed="false" aria-controls="card-student">학자금대출</button>
+          <button type="button" class="dchip" data-debt="savings" aria-pressed="false" aria-controls="card-savings">예적금담보</button>
+          <button type="button" class="dchip" data-debt="cashadv" aria-pressed="false" aria-controls="card-cashadv">현금서비스</button>
+          <button type="button" class="dchip" data-debt="cardloan" aria-pressed="false" aria-controls="card-cardloan">카드론</button>
+          <button type="button" class="dchip" data-debt="sec" aria-pressed="false" aria-controls="card-sec" aria-label="주식·유가증권담보">주식담보</button>
+          <button type="button" class="dchip" data-debt="land" aria-pressed="false" aria-controls="card-land" aria-label="토지·기타담보">토지담보</button>
+        </div>
+
+        <div class="debt-cards" id="debt-cards">
+
+          <!-- 1. 신용대출 -->
+          <div class="dcard" id="card-credit" data-debt="credit" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">신용대출</span><span class="dtag">÷5년 + 이자</span></div>
+              <button type="button" class="dcard-remove" data-remove="credit" aria-label="신용대출 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-credit">연 5.5% · ÷5년 + 이자 (1억 초과 시 스트레스 가산)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-credit">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-credit" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="신용대출 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-credit">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-credit" type="text" inputmode="decimal" autocomplete="off" value="5.5" aria-label="신용대출 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-credit">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 2. 전세대출 -->
+          <div class="dcard" id="card-jeonse" data-debt="jeonse" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">전세대출</span><span class="dtag">이자만 반영</span></div>
+              <button type="button" class="dcard-remove" data-remove="jeonse" aria-label="전세대출 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-jeonse">연 3.5% · 이자만 반영 (원금 제외)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-jeonse">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-jeonse" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="전세대출 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-jeonse">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-jeonse" type="text" inputmode="decimal" autocomplete="off" value="3.5" aria-label="전세대출 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-jeonse">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 3. 기존 주담대 -->
+          <div class="dcard" id="card-oldMortgage" data-debt="oldMortgage" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">기존 주담대</span><span class="dtag">잔여기간 평균</span></div>
+              <button type="button" class="dcard-remove" data-remove="oldMortgage" aria-label="기존 주담대 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-oldMortgage">연 4.0% · 잔여 30년 원리금균등 평균</p>
+            <div class="deb-grid">
+              <div class="deb-f span2">
+                <label class="deb-l" for="d-oldmort">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-oldmort" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="기존 주담대 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="d-oldmort-years">잔여기간 (년)</label>
+                <div class="dinput">
+                  <input id="d-oldmort-years" type="text" inputmode="numeric" autocomplete="off" value="30" aria-label="기존 주담대 잔여기간 (년, 1~50)">
+                  <span>년</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-oldmort">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-oldmort" type="text" inputmode="decimal" autocomplete="off" value="4.0" aria-label="기존 주담대 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-oldMortgage">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 4. 학자금대출 -->
+          <div class="dcard" id="card-student" data-debt="student" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">학자금대출</span><span class="dtag" id="tag-student">일반상환 기준 반영</span></div>
+              <button type="button" class="dcard-remove" data-remove="student" aria-label="학자금대출 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-student">연 1.7% · 잔여 10년 원리금균등 평균 (일반상환 기준)</p>
+            <div class="deb-grid">
+              <div class="deb-f span2">
+                <label class="deb-l" for="d-student">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-student" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="학자금대출 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="d-student-years">잔여기간 (년)</label>
+                <div class="dinput">
+                  <input id="d-student-years" type="text" inputmode="numeric" autocomplete="off" value="10" aria-label="학자금대출 잔여기간 (년, 1~30)">
+                  <span>년</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-student">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-student" type="text" inputmode="decimal" autocomplete="off" value="1.7" aria-label="학자금대출 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <div class="dcard-opt">
+              <span class="dcard-opt-l" id="student-icl-label">취업 후 상환(ICL)은 DSR 제외 <small>기본: 일반상환 기준으로 반영</small></span>
+              <label class="switch">
+                <input id="student-icl" type="checkbox" aria-label="취업 후 상환(ICL) 학자금대출 DSR 제외">
+                <span class="slider" aria-hidden="true"></span>
+              </label>
+            </div>
+            <p class="dcard-foot" id="foot-student">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 5. 예적금담보 -->
+          <div class="dcard" id="card-savings" data-debt="savings" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">예적금담보</span><span class="dtag" id="tag-savings">DSR 기본 제외</span></div>
+              <button type="button" class="dcard-remove" data-remove="savings" aria-label="예적금담보 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-savings">연 4.0% · DSR 기본 제외 (보금자리론은 포함)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-savings">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-savings" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="예적금담보 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-savings">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-savings" type="text" inputmode="decimal" autocomplete="off" value="4.0" aria-label="예적금담보 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <div class="dcard-opt">
+              <span class="dcard-opt-l" id="savings-incl-label">DSR 포함 <small>보금자리론 2025.12 기준 · 기본 제외</small></span>
+              <label class="switch">
+                <input id="savings-incl" type="checkbox" aria-label="예적금담보 DSR 포함 (보금자리론 기준)">
+                <span class="slider" aria-hidden="true"></span>
+              </label>
+            </div>
+            <p class="dcard-foot" id="foot-savings">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 6. 현금서비스 -->
+          <div class="dcard" id="card-cashadv" data-debt="cashadv" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">현금서비스</span><span class="dtag">÷1년 + 이자</span></div>
+              <button type="button" class="dcard-remove" data-remove="cashadv" aria-label="현금서비스 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-cashadv">연 16.0% · ÷1년 + 이자 (단기카드대출 1년 산정)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-cashadv">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-cashadv" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="현금서비스 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-cashadv">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-cashadv" type="text" inputmode="decimal" autocomplete="off" value="16.0" aria-label="현금서비스 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-cashadv">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 7. 카드론 -->
+          <div class="dcard" id="card-cardloan" data-debt="cardloan" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">카드론</span><span class="dtag">÷3년 + 이자</span></div>
+              <button type="button" class="dcard-remove" data-remove="cardloan" aria-label="카드론 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-cardloan">연 13.0% · ÷3년 + 이자 (장기카드대출 3년 산정)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-cardloan">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-cardloan" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="카드론 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-cardloan">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-cardloan" type="text" inputmode="decimal" autocomplete="off" value="13.0" aria-label="카드론 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-cardloan">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 8. 주식·유가증권담보 -->
+          <div class="dcard" id="card-sec" data-debt="sec" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">주식·유가증권담보</span><span class="dtag">÷8년 + 이자</span></div>
+              <button type="button" class="dcard-remove" data-remove="sec" aria-label="주식·유가증권담보 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-sec">연 7.5% · ÷8년 + 이자</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-sec">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-sec" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="주식·유가증권담보 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-sec">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-sec" type="text" inputmode="decimal" autocomplete="off" value="7.5" aria-label="주식·유가증권담보 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-sec">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+          <!-- 9. 토지·기타담보 -->
+          <div class="dcard" id="card-land" data-debt="land" hidden>
+            <div class="dcard-head">
+              <div class="dcard-title"><span class="dname">토지·기타담보</span><span class="dtag">÷8년 + 이자</span></div>
+              <button type="button" class="dcard-remove" data-remove="land" aria-label="토지·기타담보 닫기">✕ 제거</button>
+            </div>
+            <p class="dhint" id="hint-land">연 5.0% · ÷8년 + 이자 (비주택담보대출 기준)</p>
+            <div class="deb-grid">
+              <div class="deb-f">
+                <label class="deb-l" for="d-land">잔액 (만 원)</label>
+                <div class="dinput">
+                  <input id="d-land" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="토지·기타담보 잔액 (만 원)">
+                  <span>만 원</span>
+                </div>
+              </div>
+              <div class="deb-f">
+                <label class="deb-l" for="rate-land">금리 (%)</label>
+                <div class="dinput">
+                  <input id="rate-land" type="text" inputmode="decimal" autocomplete="off" value="5.0" aria-label="토지·기타담보 금리 (%)">
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+            <p class="dcard-foot" id="foot-land">잔액을 입력하면 DSR 반영액이 계산돼요</p>
+          </div>
+
+        </div>
+      </div>
+
+      <details class="acc" id="set-details">
+        <summary>
+          <span class="acc-title">간편 설정</span>
+          <span class="acc-val" id="set-sum">수도권 30년 · 금리 4.0%</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="acc-body">
+          <div class="srow">
+            <span class="slabel" id="region-label">지역</span>
+            <div class="seg" id="region-seg" role="group" aria-labelledby="region-label">
+              <button type="button" data-region="metro" class="on">수도권</button>
+              <button type="button" data-region="local">지방</button>
+            </div>
+          </div>
+          <div class="srow" id="term-row" hidden>
+            <span class="slabel" id="term-label">만기</span>
+            <div class="seg" id="term-seg" role="group" aria-labelledby="term-label">
+              <button type="button" data-term="30" class="on">30년</button>
+              <button type="button" data-term="40">40년</button>
+            </div>
+          </div>
+          <div class="srow">
+            <label class="slabel" for="rate-new">예상 주담대 금리</label>
+            <div class="sinput">
+              <input id="rate-new" type="text" inputmode="decimal" autocomplete="off" value="4.0" aria-label="예상 주담대 금리 (%)">
+              <span>%</span>
+            </div>
+          </div>
+          <div class="srow">
+            <label class="slabel" for="future-on">장래예상소득 적용 <small>30년 이상 기준</small></label>
+            <label class="switch">
+              <input id="future-on" type="checkbox" checked aria-label="장래예상소득 적용">
+              <span class="slider" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="srow">
+            <span class="slabel" id="dsr-label">DSR 기준</span>
+            <div class="seg" id="dsr-seg" role="group" aria-labelledby="dsr-label">
+              <button type="button" data-dsr="40" class="on">40% <small>1금융</small></button>
+              <button type="button" data-dsr="50">50% <small>2금융</small></button>
+            </div>
+          </div>
+          <p class="snote" id="stress-note">수도권 4단계 기준 · 스트레스 DSR 변동 +3.0%p / 5년 주기형 +1.2%p · 최대 만기 30년</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ===== 결과 ===== -->
+    <section class="results" aria-label="계산 결과">
+
+      <div class="card recog" id="recog-card">
+        <div class="recog-head">
+          <span class="rlabel" id="recog-label">인정소득</span>
+          <span class="rpill" id="recog-pill">27년 장래예상소득 요율 적용</span>
+        </div>
+        <div class="recog-val" id="recog-big">7,078<span class="u"> 만 원</span></div>
+        <div class="rsub" id="recog-sub">연소득 6,000만 원 · 30~34세 · 30년 이상 기준</div>
+      </div>
+
+      <div class="card dsr-card">
+        <div class="dsr-head">
+          <div>
+            <div class="rlabel">현재 DSR</div>
+            <div class="rlabel-sub">기존 부채 기준</div>
+          </div>
+          <span class="badge ok" id="dsr-badge">여유</span>
+        </div>
+        <div class="dsr-val"><span id="dsr-val">0.00</span><span class="u">%</span></div>
+        <div class="meter-head"><span>DSR 사용률</span><b id="meter-limit">한도 40%</b></div>
+        <div class="meter"><div class="meter-fill ok" id="meter-fill" style="width:0%"></div></div>
+        <div class="dsr-note" id="dsr-note">기존 부채 없음 · 남은 DSR 여유 40.00%p</div>
+      </div>
+
+      <div class="cmp-block">
+        <div class="cmp-head">
+          <h2>최대 주담대 가능 한도 비교</h2>
+          <p id="cmp-basis">DSR 40% · 수도권 30년 · 잔여기간 평균</p>
+        </div>
+        <div class="cmp-grid" id="cmp-grid">
+          <article class="cmp-card" data-kind="var">
+            <h3 class="cmp-kind">변동금리</h3>
+            <div class="cmp-judge">심사금리 <b>7.0%</b></div>
+            <div class="cmp-cap">최대 한도</div>
+            <div class="cmp-val">3억 5,462만 원</div>
+            <div class="cmp-meta">스트레스 <b>+3.0%p</b></div>
+            <div class="cmp-pmt">
+              <span class="cmp-pur">예상 월 상환액</span>
+              <b>약 169만 원</b>
+              <span class="cmp-pnote">약정금리 4.0% 기준</span>
+            </div>
+            <div class="cmp-flag ghost" aria-hidden="true">고정이 +7,504만 원<br>더 나와요!</div>
+          </article>
+          <article class="cmp-card win" data-kind="fixed">
+            <h3 class="cmp-kind">고정금리 5년 주기형</h3>
+            <div class="cmp-judge">심사금리 <b>5.2%</b></div>
+            <div class="cmp-cap">최대 한도</div>
+            <div class="cmp-val">4억 2,966만 원</div>
+            <div class="cmp-meta">스트레스 <b>+1.2%p</b></div>
+            <div class="cmp-pmt">
+              <span class="cmp-pur">예상 월 상환액</span>
+              <b>약 205만 원</b>
+              <span class="cmp-pnote">약정금리 4.0% 기준</span>
+            </div>
+            <div class="cmp-flag">고정이 +7,504만 원<br>더 나와요!</div>
+          </article>
+        </div>
+        <p class="cmp-warn" id="cmp-warn" hidden></p>
+      </div>
+
+      <p class="disclaimer" id="disclaimer">※ 본 계산은 DSR 40% 기준 간편 추정치입니다. 수도권·규제지역 시가별 상한(15억 이하 6억 / 15~25억 4억 / 25억 초과 2억), LTV, 수도권 만기 30년 제한, 금융기관별 실제 금리·요율·심사 기준에 따라 실제 한도는 달라질 수 있습니다. (2026.12 기준 · 입력값 미저장)</p>
+
+      <a class="cta" href="https://open.kakao.com/o/pYe2Bjpi" target="_blank" rel="noopener">내 조건으로 정확히 진단받기<span class="arrow"> →</span></a>
+      <p class="cta-sub"><span class="cta-maker">대공쌤 직접 제작</span> · 오픈카톡 1:1 무료 방향 점검</p>
+
+      <footer class="sig" aria-label="제작 서명">
+        <span class="sig-pill">MADE BY 대공쌤 (大功쌤)</span>
+        <p class="sig-slogan">〈대출의 기술〉 규제 속에서 길을 설계하는 대출 전략가</p>
+        <p class="sig-meta"><b>대공쌤 제작</b> · 인스타그램 <b>@dae0ssaem</b></p>
+        <p class="sig-meta sig-copy">무단 복제 및 재배포 금지</p>
+      </footer>
+    </section>
+  </main>
+
+  <div class="wm-layer" id="wm-layer" aria-hidden="true"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 장래예상소득 요율 — 2027년 소득 계산기(7-calculator)의 FUTURE_2027 "30년 이상" 값과 동일
+  var FUTURE_30 = { "20": 1.5425, "25": 1.3081, "30": 1.1797, "35": 1.0608, "40": 1.0079 };
+  var AGE_LABEL = { "20": "20~24세", "25": "25~29세", "30": "30~34세", "35": "35~39세", "40": "40~44세", "45": "45세 이상" };
+  // DSR_STRESS_TABLE 1금융권: metro(수도권 4단계) / local4(지방 4단계)
+  var STRESS = {
+    metro: { var: 3.0, cycle5: 1.2, credit: 3.0 },
+    local: { var: 0.75, cycle5: 0.225, credit: 0.75 }
+  };
+
+  // 보유 부채 9종 정의 (칩 순서 = 카드 표시 순서). 계산식은 2027년 소득 계산기 DSR 탭 규칙과 동일
+  var DEBTS = [
+    { key: "credit",      name: "신용대출",         chip: "신용대출",   balId: "d-credit",   rateId: "rate-credit",   rateDef: 5.5 },
+    { key: "jeonse",      name: "전세대출",         chip: "전세대출",   balId: "d-jeonse",   rateId: "rate-jeonse",   rateDef: 3.5 },
+    { key: "oldMortgage", name: "기존 주담대",      chip: "기존 주담대", balId: "d-oldmort",  rateId: "rate-oldmort",  rateDef: 4.0, yearsId: "d-oldmort-years", yearsDef: 30, yearsMin: 1, yearsMax: 50 },
+    { key: "student",     name: "학자금대출",       chip: "학자금대출", balId: "d-student",  rateId: "rate-student",  rateDef: 1.7, yearsId: "d-student-years", yearsDef: 10, yearsMin: 1, yearsMax: 30, toggleId: "student-icl" },
+    { key: "savings",     name: "예적금담보",       chip: "예적금담보", balId: "d-savings",  rateId: "rate-savings",  rateDef: 4.0, toggleId: "savings-incl" },
+    { key: "cashadv",     name: "현금서비스",       chip: "현금서비스", balId: "d-cashadv",  rateId: "rate-cashadv",  rateDef: 16.0 },
+    { key: "cardloan",    name: "카드론",           chip: "카드론",     balId: "d-cardloan", rateId: "rate-cardloan", rateDef: 13.0 },
+    { key: "sec",         name: "주식·유가증권담보", chip: "주식담보",   balId: "d-sec",      rateId: "rate-sec",      rateDef: 7.5 },
+    { key: "land",        name: "토지·기타담보",    chip: "토지담보",   balId: "d-land",     rateId: "rate-land",     rateDef: 5.0 }
+  ];
+  var DEBT_BY_KEY = {};
+  DEBTS.forEach(function (d) { DEBT_BY_KEY[d.key] = d; });
+
+  // 모든 입력값은 메모리에만 있다. localStorage / sessionStorage / 네트워크를 전혀 쓰지 않는다.
+  var S = {
+    income: 6000,
+    age: "30",
+    region: "metro", term: 30,
+    rate: 4.0,
+    future: true,
+    dsrLimit: 40,
+    // 보유 부채 9종 — 잔액 0에서 시작, 칩을 눌러 연 종류만 반영
+    credit: 0, jeonse: 0, oldMortgage: 0, student: 0, savings: 0, cashadv: 0, cardloan: 0, sec: 0, land: 0,
+    creditOn: false, jeonseOn: false, oldMortgageOn: false, studentOn: false, savingsOn: false,
+    cashadvOn: false, cardloanOn: false, secOn: false, landOn: false,
+    creditRate: 5.5, jeonseRate: 3.5, oldMortgageRate: 4.0, oldMortgageYears: 30,
+    studentRate: 1.7, studentYears: 10, studentIcl: false,
+    savingsRate: 4.0, savingsIncl: false,
+    cashadvRate: 16.0, cardloanRate: 13.0, secRate: 7.5, landRate: 5.0
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fmtInt(n) {
+    return Math.round(Number(n) || 0).toLocaleString("ko-KR");
+  }
+  function fmtDec(v) {
+    var r = Math.round((Number(v) || 0) * 100) / 100;
+    return r.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  }
+  function fmtLimit(man) {
+    man = Math.max(0, Math.round(Number(man) || 0));
+    if (man >= 10000) {
+      var e = Math.floor(man / 10000), r = man % 10000;
+      return r > 0 ? fmtInt(e) + "억 " + fmtInt(r) + "만 원" : fmtInt(e) + "억 원";
+    }
+    return fmtInt(man) + "만 원";
+  }
+  function pct(v, minDec) {
+    var md = (minDec == null) ? 1 : minDec;
+    var r = Math.round((Number(v) || 0) * 1000) / 1000;
+    var dec = (String(r).split(".")[1] || "").length;
+    return r.toFixed(Math.max(md, dec)) + "%";
+  }
+  function pp(v) { return "+" + pct(v).replace("%", "%p"); }
+
+  // 잔여기간 평균 연간 원리금 (부동산계산기.com 동일 기준, 7-계산기 annualPayment와 같은 식)
+  function annualAvg(P, ratePct, years) {
+    P = Number(P) || 0;
+    if (P <= 0 || !(years > 0)) return 0;
+    var r = Math.max(0, Number(ratePct) || 0);
+    var i = r / 100 / 12;
+    if (i === 0) return P / years;
+    var m = Math.round(years * 12);
+    var monthly = P * i / (1 - Math.pow(1 + i, -m));
+    var totalInterest = monthly * m - P;
+    return P / years + totalInterest / years;
+  }
+  // 약정금리 기준 원리금균등 월 상환액
+  function monthlyAmort(P, ratePct, years) {
+    P = Number(P) || 0;
+    if (P <= 0 || !(years > 0)) return 0;
+    var r = Math.max(0, Number(ratePct) || 0);
+    var i = r / 100 / 12;
+    var m = Math.round(years * 12);
+    if (i === 0) return P / m;
+    return P * i / (1 - Math.pow(1 + i, -m));
+  }
+
+  // 보유 부채 9종 연간 DSR 반영액 (만 원/년)
+  //  · 신용대출: 잔액 ÷ 5년 + (금리 + 1억 초과 시 지역 스트레스) 이자
+  //  · 전세대출: 이자만 반영
+  //  · 기존 주담대·학자금(일반상환): 잔여기간 평균 원리금균등
+  //  · 예적금담보: DSR 기본 제외 (보금자리론 기준 포함 시 ÷8년 + 이자)
+  //  · 현금서비스 ÷1년 + 이자 · 카드론 ÷3년 + 이자 · 주식·유가증권 · 토지·기타담보 ÷8년 + 이자
+  function debtAmounts() {
+    var st = STRESS[S.region];
+    var creditStress = S.credit > 10000 ? st.credit : 0;
+    var a = {};
+    a.credit = S.credit > 0 ? (S.credit / 5 + S.credit * (S.creditRate + creditStress) / 100) : 0;
+    a.jeonse = S.jeonse > 0 ? (S.jeonse * S.jeonseRate / 100) : 0;
+    a.oldMortgage = S.oldMortgage > 0 ? annualAvg(S.oldMortgage, S.oldMortgageRate, S.oldMortgageYears) : 0;
+    a.student = (S.student > 0 && !S.studentIcl) ? annualAvg(S.student, S.studentRate, S.studentYears) : 0;
+    a.savings = (S.savings > 0 && S.savingsIncl) ? (S.savings / 8 + S.savings * S.savingsRate / 100) : 0;
+    a.cashadv = S.cashadv > 0 ? (S.cashadv / 1 + S.cashadv * S.cashadvRate / 100) : 0;
+    a.cardloan = S.cardloan > 0 ? (S.cardloan / 3 + S.cardloan * S.cardloanRate / 100) : 0;
+    a.sec = S.sec > 0 ? (S.sec / 8 + S.sec * S.secRate / 100) : 0;
+    a.land = S.land > 0 ? (S.land / 8 + S.land * S.landRate / 100) : 0;
+    var total = 0;
+    for (var i = 0; i < DEBTS.length; i++) total += a[DEBTS[i].key];
+    return { a: a, total: total, creditStress: creditStress };
+  }
+
+  function calc() {
+    var coefApplied = S.future && S.age !== "45";
+    var coef = coefApplied ? FUTURE_30[S.age] : 1;
+    var recognized = Math.round(S.income * coef);
+    var hasIncome = S.income > 0 && recognized > 0;
+    var limitPct = S.dsrLimit;
+    var allowed = recognized * limitPct / 100;
+    var st = STRESS[S.region];
+
+    var dm = debtAmounts();
+    var existing = dm.total;
+
+    var dsr = hasIncome ? (existing / recognized * 100) : null;
+    var remaining = Math.max(0, allowed - existing);
+
+    var term = S.region === "local" ? S.term : 30;
+    var judgeVar = S.rate + st.var;
+    var judgeFix = S.rate + st.cycle5;
+    var kVar = annualAvg(1, judgeVar, term);
+    var kFix = annualAvg(1, judgeFix, term);
+    var maxVar = (hasIncome && kVar > 0) ? Math.floor(remaining / kVar) : 0;
+    var maxFix = (hasIncome && kFix > 0) ? Math.floor(remaining / kFix) : 0;
+    var payVar = monthlyAmort(maxVar, S.rate, term);
+    var payFix = monthlyAmort(maxFix, S.rate, term);
+
+    return {
+      coefApplied: coefApplied, coef: coef, recognized: recognized, hasIncome: hasIncome,
+      limitPct: limitPct, allowed: allowed, st: st, amounts: dm.a, creditStress: dm.creditStress,
+      existing: existing, dsr: dsr, remaining: remaining, term: term,
+      judgeVar: judgeVar, judgeFix: judgeFix, maxVar: maxVar, maxFix: maxFix,
+      payVar: payVar, payFix: payFix
+    };
+  }
+
+  function render() {
+    var c = calc();
+
+    // 빠른 선택 칩 상태
+    var incomeChips = document.querySelectorAll("#income-chips .chip");
+    for (var i = 0; i < incomeChips.length; i++) {
+      var onI = Number(incomeChips[i].dataset.income) === S.income;
+      incomeChips[i].classList.toggle("on", onI);
+      incomeChips[i].setAttribute("aria-pressed", onI ? "true" : "false");
+    }
+    var ageChips = document.querySelectorAll("#age-chips .chip");
+    for (var j = 0; j < ageChips.length; j++) {
+      var onA = ageChips[j].dataset.age === S.age;
+      ageChips[j].classList.toggle("on", onA);
+      ageChips[j].setAttribute("aria-pressed", onA ? "true" : "false");
+    }
+    var regBtns = document.querySelectorAll("#region-seg button");
+    for (var r = 0; r < regBtns.length; r++) regBtns[r].classList.toggle("on", regBtns[r].dataset.region === S.region);
+    var termBtns = document.querySelectorAll("#term-seg button");
+    for (var t = 0; t < termBtns.length; t++) termBtns[t].classList.toggle("on", Number(termBtns[t].dataset.term) === S.term);
+    var dsrBtns = document.querySelectorAll("#dsr-seg button");
+    for (var d = 0; d < dsrBtns.length; d++) dsrBtns[d].classList.toggle("on", Number(dsrBtns[d].dataset.dsr) === S.dsrLimit);
+    $("term-row").hidden = S.region !== "local";
+
+    // 간편 설정 요약
+    $("set-sum").textContent = [
+      S.region === "local" ? ("지방 " + c.term + "년") : "수도권 30년",
+      "금리 " + pct(S.rate)
+    ].concat(S.future ? [] : ["장래소득 OFF"]).concat(S.dsrLimit !== 40 ? ["DSR " + S.dsrLimit + "%"] : []).join(" · ");
+    $("stress-note").textContent = S.region === "local"
+      ? ("지방 4단계(2027.6.30까지) 기준 · 스트레스 DSR 변동 " + pp(c.st.var) + " / 5년 주기형 " + pp(c.st.cycle5) + " · 만기 30·40년")
+      : ("수도권 4단계 기준 · 스트레스 DSR 변동 " + pp(c.st.var) + " / 5년 주기형 " + pp(c.st.cycle5) + " · 최대 만기 30년");
+
+    // ---- 보유 부채: 칩·카드 토글 + 요약 배지 ----
+    $("debt-sum").textContent = c.existing > 0.0001 ? ("연 " + fmtInt(c.existing) + "만 원") : "없음";
+    $("debt-sum").classList.toggle("has", c.existing > 0.0001);
+
+    for (var di = 0; di < DEBTS.length; di++) {
+      var dd = DEBTS[di];
+      var open = !!S[dd.key + "On"];
+      var chipEl = document.querySelector('#debt-chips .dchip[data-debt="' + dd.key + '"]');
+      chipEl.classList.toggle("on", open);
+      chipEl.setAttribute("aria-pressed", open ? "true" : "false");
+      $("card-" + dd.key).hidden = !open;
+    }
+
+    // ---- 보유 부채: 힌트·태그·실시간 반영액 ----
+    $("hint-credit").textContent = "연 " + pct(S.creditRate) + " · ÷5년 + 이자 " +
+      (c.creditStress > 0 ? ("(1억 초과 → 스트레스 " + pp(c.creditStress) + " 반영)") : "(1억 초과 시 스트레스 가산)");
+    $("hint-jeonse").textContent = "연 " + pct(S.jeonseRate) + " · 이자만 반영 (원금 제외)";
+    $("hint-oldMortgage").textContent = "연 " + pct(S.oldMortgageRate) + " · 잔여 " + S.oldMortgageYears + "년 원리금균등 평균";
+    $("hint-student").textContent = "연 " + pct(S.studentRate) +
+      (S.studentIcl ? " · DSR 제외 (취업 후 상환 ICL)" : " · 잔여 " + S.studentYears + "년 원리금균등 평균 (일반상환 기준)");
+    $("hint-savings").textContent = "연 " + pct(S.savingsRate) +
+      (S.savingsIncl ? " · DSR 포함 (÷8년 + 이자 · 보금자리론 기준)" : " · DSR 기본 제외 (보금자리론은 포함)");
+    $("hint-cashadv").textContent = "연 " + pct(S.cashadvRate) + " · ÷1년 + 이자 (단기카드대출 1년 산정)";
+    $("hint-cardloan").textContent = "연 " + pct(S.cardloanRate) + " · ÷3년 + 이자 (장기카드대출 3년 산정)";
+    $("hint-sec").textContent = "연 " + pct(S.secRate) + " · ÷8년 + 이자";
+    $("hint-land").textContent = "연 " + pct(S.landRate) + " · ÷8년 + 이자 (비주택담보대출 기준)";
+
+    $("tag-student").textContent = S.studentIcl ? "DSR 제외 · 취업 후 상환" : "일반상환 기준 반영";
+    $("tag-savings").textContent = S.savingsIncl ? "DSR 포함 · 보금자리론 기준" : "DSR 기본 제외";
+
+    for (var fi = 0; fi < DEBTS.length; fi++) {
+      var fd = DEBTS[fi], fk = fd.key;
+      var footEl = $("foot-" + fk);
+      var P = S[fk], amt = c.amounts[fk];
+      if (!(P > 0)) {
+        footEl.textContent = "잔액을 입력하면 DSR 반영액이 계산돼요";
+        footEl.classList.remove("has");
+      } else if (fk === "savings" && !S.savingsIncl) {
+        var inclAmt = P / 8 + P * S.savingsRate / 100;
+        footEl.innerHTML = "DSR 제외 · 보금자리론 포함 시 연 <b>" + fmtInt(inclAmt) + "만 원</b>";
+        footEl.classList.remove("has");
+      } else if (fk === "student" && S.studentIcl) {
+        footEl.textContent = "DSR 제외 (취업 후 상환 ICL)";
+        footEl.classList.remove("has");
+      } else {
+        footEl.innerHTML = "DSR 반영 연 <b>" + fmtInt(amt) + "만 원</b>";
+        footEl.classList.add("has");
+      }
+    }
+
+    // ---- 인정소득(장래예상소득 카드): 퍼센트 표기·허용 한도 줄 없음 ----
+    var pill = $("recog-pill");
+    if (c.hasIncome) {
+      $("recog-big").innerHTML = fmtInt(c.recognized) + '<span class="u"> 만 원</span>';
+      if (c.coefApplied) {
+        pill.textContent = "27년 장래예상소득 요율 적용";
+        pill.classList.remove("off");
+        $("recog-sub").textContent = "연소득 " + fmtInt(S.income) + "만 원 · " + AGE_LABEL[S.age] + " · 30년 이상 기준";
+      } else {
+        pill.textContent = "27년 장래예상소득 미적용";
+        pill.classList.add("off");
+        $("recog-sub").textContent = "연소득 " + fmtInt(S.income) + "만 원 · " + AGE_LABEL[S.age] + " · 장래예상소득 미적용";
+      }
+    } else {
+      $("recog-big").innerHTML = "—";
+      if (c.coefApplied) {
+        pill.textContent = "27년 장래예상소득 요율 적용";
+        pill.classList.remove("off");
+      } else {
+        pill.textContent = "27년 장래예상소득 미적용";
+        pill.classList.add("off");
+      }
+      $("recog-sub").textContent = "연소득을 입력하면 인정소득이 계산돼요";
+    }
+
+    // ---- 현재 DSR ----
+    var badge = $("dsr-badge");
+    var fill = $("meter-fill");
+    $("meter-limit").textContent = "한도 " + S.dsrLimit + "%";
+    if (c.hasIncome) {
+      $("dsr-val").textContent = c.dsr.toFixed(2);
+      var state, badgeTxt;
+      if (c.dsr > S.dsrLimit + 1e-9) { state = "over"; badgeTxt = "초과"; }
+      else if (c.dsr >= S.dsrLimit * 0.75) { state = "warn"; badgeTxt = "주의"; }
+      else { state = "ok"; badgeTxt = "여유"; }
+      badge.textContent = badgeTxt;
+      badge.className = "badge " + state;
+      var usePct = Math.min(100, Math.max(0, c.dsr / S.dsrLimit * 100));
+      fill.style.width = usePct.toFixed(1) + "%";
+      fill.className = "meter-fill " + state;
+      var gap = S.dsrLimit - c.dsr;
+      if (c.existing > 0.0001) {
+        $("dsr-note").textContent = gap >= 0
+          ? ("기존 부채 연 " + fmtInt(c.existing) + "만 원 반영 · 남은 DSR 여유 " + gap.toFixed(2) + "%p")
+          : ("기존 부채 연 " + fmtInt(c.existing) + "만 원 반영 · DSR 한도 " + Math.abs(gap).toFixed(2) + "%p 초과");
+      } else {
+        $("dsr-note").textContent = "기존 부채 없음 · 남은 DSR 여유 " + gap.toFixed(2) + "%p";
+      }
+    } else {
+      $("dsr-val").textContent = "—";
+      badge.textContent = "대기";
+      badge.className = "badge idle";
+      fill.style.width = "0%";
+      fill.className = "meter-fill";
+      $("dsr-note").textContent = "연소득을 입력하면 현재 DSR이 계산돼요";
+    }
+
+    // ---- 최대 한도 비교 ----
+    $("cmp-basis").textContent = "DSR " + S.dsrLimit + "% · " + (S.region === "local" ? "지방" : "수도권") + " " + c.term + "년 · 잔여기간 평균";
+
+    var hasRemaining = c.hasIncome && c.remaining > 0;
+    var winVar = hasRemaining && c.maxVar > c.maxFix;
+    var winFix = hasRemaining && c.maxFix > c.maxVar;
+    var diff = Math.abs(c.maxFix - c.maxVar);
+    var flagTxt = (winFix ? "고정" : "변동") + "이 +" + fmtLimit(diff) + "<br>더 나와요!";
+
+    function cmpCard(o) {
+      var flagHtml = "";
+      if (o.win) flagHtml = '<div class="cmp-flag">' + flagTxt + "</div>";
+      else if (winVar || winFix) flagHtml = '<div class="cmp-flag ghost" aria-hidden="true">' + flagTxt + "</div>";
+      var valTxt = c.hasIncome ? fmtLimit(o.max) : "—";
+      var pmtTxt = (c.hasIncome && o.max > 0) ? ("약 " + fmtInt(o.pay) + "만 원") : "—";
+      return '<article class="cmp-card' + (o.win ? " win" : "") + '" data-kind="' + o.key + '">' +
+        '<h3 class="cmp-kind">' + o.title + "</h3>" +
+        '<div class="cmp-judge">심사금리 <b>' + pct(o.judge) + "</b></div>" +
+        '<div class="cmp-cap">최대 한도</div>' +
+        '<div class="cmp-val">' + valTxt + "</div>" +
+        '<div class="cmp-meta">스트레스 <b>' + pp(o.stress) + "</b></div>" +
+        '<div class="cmp-pmt">' +
+          '<span class="cmp-pur">예상 월 상환액</span>' +
+          "<b>" + pmtTxt + "</b>" +
+          '<span class="cmp-pnote">약정금리 ' + pct(S.rate) + " 기준</span>" +
+        "</div>" +
+        flagHtml +
+      "</article>";
+    }
+    $("cmp-grid").innerHTML =
+      cmpCard({ key: "var", title: "변동금리", judge: c.judgeVar, stress: c.st.var, max: c.maxVar, pay: c.payVar, win: winVar }) +
+      cmpCard({ key: "fixed", title: "고정금리 5년 주기형", judge: c.judgeFix, stress: c.st.cycle5, max: c.maxFix, pay: c.payFix, win: winFix });
+
+    var warnEl = $("cmp-warn");
+    if (c.hasIncome && c.remaining <= 0 && c.existing > 0.0001) {
+      warnEl.hidden = false;
+      warnEl.textContent = "기존 부채만으로 DSR " + S.dsrLimit + "% 한도를 다 써서 추가 주담대 한도가 0만 원이에요. 기존 부채를 줄이거나 소득을 늘려 보세요.";
+    } else {
+      warnEl.hidden = true;
+      warnEl.textContent = "";
+    }
+
+    // ---- 안내 문구 ----
+    $("disclaimer").textContent = "※ 본 계산은 DSR " + S.dsrLimit + "% 기준 간편 추정치입니다. 수도권·규제지역 시가별 상한(15억 이하 6억 / 15~25억 4억 / 25억 초과 2억), LTV, 수도권 만기 30년 제한, 금융기관별 실제 금리·요율·심사 기준에 따라 실제 한도는 달라질 수 있습니다. (2026.12 기준 · 입력값 미저장)";
+
+    positionWatermark();
+  }
+
+  // ---- 워터마크 레이어: 중단 영역(부채정보~한도 비교) 위에 덮되 클릭·선택은 통과 ----
+  function positionWatermark() {
+    var wm = $("wm-layer"), app = document.querySelector(".app");
+    var startEl = $("debt-section"), endEl = document.querySelector(".cmp-block");
+    var cardEl = document.querySelector(".input-card");
+    if (!wm || !app || !startEl || !endEl || !cardEl) return;
+    var a = app.getBoundingClientRect(), s = startEl.getBoundingClientRect(),
+        e = endEl.getBoundingClientRect(), c = cardEl.getBoundingClientRect();
+    wm.style.top = (s.top - a.top) + "px";
+    wm.style.left = (c.left - a.left) + "px";
+    wm.style.width = c.width + "px";
+    wm.style.height = Math.max(0, e.bottom - s.top) + "px";
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(positionWatermark).observe(document.querySelector(".app"));
+  }
+  window.addEventListener("resize", positionWatermark);
+  var setDetailsEl = $("set-details");
+  if (setDetailsEl) setDetailsEl.addEventListener("toggle", positionWatermark);
+
+  // ---- 한국어 IME 안전 입력 바인딩 ----
+  function bindInt(el, apply) {
+    var composing = false;
+    function handle() {
+      var digits = el.value.replace(/[^0-9]/g, "");
+      var num = digits ? Math.min(Number(digits), 999999999999) : 0;
+      var out = num ? fmtInt(num) : "";
+      if (el.value !== out) el.value = out;
+      apply(num);
+    }
+    el.addEventListener("compositionstart", function () { composing = true; });
+    el.addEventListener("compositionend", function () { composing = false; handle(); });
+    el.addEventListener("input", function (e) { if (e.isComposing || composing) return; handle(); });
+  }
+  function bindDec(el, maxDec, apply) {
+    var composing = false;
+    function handle() {
+      var raw = el.value.replace(/[^0-9.]/g, "");
+      var parts = raw.split(".");
+      raw = parts[0] + (parts.length > 1 ? "." + parts.slice(1).join("").slice(0, maxDec) : "");
+      if (el.value !== raw) el.value = raw;
+      var num = (raw === "" || raw === ".") ? 0 : Number(raw);
+      apply(isFinite(num) ? num : 0);
+    }
+    el.addEventListener("compositionstart", function () { composing = true; });
+    el.addEventListener("compositionend", function () { composing = false; handle(); });
+    el.addEventListener("input", function (e) { if (e.isComposing || composing) return; handle(); });
+  }
+
+  // 잔여기간(년): 정수 min~max (기존 보유대출은 50년까지 허용). 비우면 현재 값 유지, blur 시 복원
+  function bindYears(el, min, max, apply) {
+    var composing = false;
+    function handle() {
+      var digits = el.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+      if (digits === "") { el.value = ""; return; }
+      var num = Math.min(max, Math.max(min, Number(digits)));
+      var out = String(num);
+      if (el.value !== out) el.value = out;
+      apply(num);
+    }
+    el.addEventListener("compositionstart", function () { composing = true; });
+    el.addEventListener("compositionend", function () { composing = false; handle(); });
+    el.addEventListener("input", function (e) { if (e.isComposing || composing) return; handle(); });
+    return handle;
+  }
+
+  // ---- 이벤트 ----
+  var incomeEl = $("income");
+  bindInt(incomeEl, function (v) { S.income = v; render(); });
+  var incomeChips = document.querySelectorAll("#income-chips .chip");
+  for (var a = 0; a < incomeChips.length; a++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        S.income = Number(btn.dataset.income);
+        incomeEl.value = fmtInt(S.income);
+        render();
+      });
+    })(incomeChips[a]);
+  }
+  var ageChips = document.querySelectorAll("#age-chips .chip");
+  for (var b = 0; b < ageChips.length; b++) {
+    (function (btn) {
+      btn.addEventListener("click", function () { S.age = btn.dataset.age; render(); });
+    })(ageChips[b]);
+  }
+
+  // 부채 칩 토글: 닫을 때는 잔액 0·기본값으로 되돌려 다음에 열 때 깨끗하게 시작
+  function resetDebt(d) {
+    var k = d.key;
+    S[k + "On"] = false;
+    S[k] = 0;
+    $(d.balId).value = "";
+    S[k + "Rate"] = d.rateDef;
+    $(d.rateId).value = d.rateDef.toFixed(1);
+    if (d.yearsId) { S[k + "Years"] = d.yearsDef; $(d.yearsId).value = String(d.yearsDef); }
+    if (k === "student") { S.studentIcl = false; $(d.toggleId).checked = false; }
+    if (k === "savings") { S.savingsIncl = false; $(d.toggleId).checked = false; }
+  }
+  var debtChipEls = document.querySelectorAll("#debt-chips .dchip");
+  for (var c1 = 0; c1 < debtChipEls.length; c1++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var dd = DEBT_BY_KEY[btn.dataset.debt];
+        if (S[dd.key + "On"]) resetDebt(dd);
+        else S[dd.key + "On"] = true;
+        render();
+      });
+    })(debtChipEls[c1]);
+  }
+  var removeEls = document.querySelectorAll("#debt-cards .dcard-remove");
+  for (var c2 = 0; c2 < removeEls.length; c2++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        var dd = DEBT_BY_KEY[btn.dataset.remove];
+        resetDebt(dd);
+        render();
+        var chip = document.querySelector('#debt-chips .dchip[data-debt="' + dd.key + '"]');
+        if (chip) chip.focus();
+      });
+    })(removeEls[c2]);
+  }
+
+  // 부채 9종 입력 바인딩 (잔액·금리, 잔여기간 있는 종류는 연수까지)
+  DEBTS.forEach(function (dd) {
+    bindInt($(dd.balId), function (v) { S[dd.key] = v; render(); });
+    bindDec($(dd.rateId), 2, function (v) { S[dd.key + "Rate"] = v; render(); });
+    var rEl = $(dd.rateId);
+    rEl.addEventListener("blur", function () {
+      if (rEl.value.trim() === "") {
+        rEl.value = dd.rateDef.toFixed(1);
+        S[dd.key + "Rate"] = dd.rateDef;
+        render();
+      }
+    });
+    if (dd.yearsId) {
+      var yEl = $(dd.yearsId);
+      bindYears(yEl, dd.yearsMin, dd.yearsMax, function (v) { S[dd.key + "Years"] = v; render(); });
+      yEl.addEventListener("blur", function () {
+        if (yEl.value.trim() === "") yEl.value = String(S[dd.key + "Years"]);
+      });
+    }
+  });
+  $("student-icl").addEventListener("change", function (e) { S.studentIcl = e.target.checked; render(); });
+  $("savings-incl").addEventListener("change", function (e) { S.savingsIncl = e.target.checked; render(); });
+
+  var rateNewEl = $("rate-new");
+  bindDec(rateNewEl, 2, function (v) { S.rate = v; render(); });
+  rateNewEl.addEventListener("blur", function () {
+    if (rateNewEl.value.trim() === "") { rateNewEl.value = "4.0"; S.rate = 4.0; render(); }
+  });
+
+  var regBtns = document.querySelectorAll("#region-seg button");
+  for (var c3 = 0; c3 < regBtns.length; c3++) {
+    (function (btn) {
+      btn.addEventListener("click", function () { S.region = btn.dataset.region; render(); });
+    })(regBtns[c3]);
+  }
+  var termBtns = document.querySelectorAll("#term-seg button");
+  for (var c4 = 0; c4 < termBtns.length; c4++) {
+    (function (btn) {
+      btn.addEventListener("click", function () { S.term = Number(btn.dataset.term); render(); });
+    })(termBtns[c4]);
+  }
+  var dsrBtns = document.querySelectorAll("#dsr-seg button");
+  for (var c5 = 0; c5 < dsrBtns.length; c5++) {
+    (function (btn) {
+      btn.addEventListener("click", function () { S.dsrLimit = Number(btn.dataset.dsr); render(); });
+    })(dsrBtns[c5]);
+  }
+  $("future-on").addEventListener("change", function (e) { S.future = e.target.checked; render(); });
+
+  render();
+  positionWatermark();
+})();
+</script>
+</body>
+</html>
